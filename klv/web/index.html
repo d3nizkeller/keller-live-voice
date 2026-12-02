@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Keller Live Voice — виджеты для OBS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:#0e1017; color:#e8ecf4; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p.lead { color:#9aa4b8; margin:0 0 24px; }
+  .card { background:#161a24; border:1px solid #232937; border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .card h3 { margin:0 0 4px; font-size:17px; }
+  .card small { color:#8b94a8; }
+  .url { display:flex; gap:8px; margin-top:10px; align-items:center; }
+  code { flex:1; background:#0b0d13; border:1px solid #232937; border-radius:8px; padding:8px 10px; font-size:13px; overflow:auto; }
+  button, a.open { background:#46e0c0; color:#08110f; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; text-decoration:none; font-size:13px; }
+  a.open { background:#232937; color:#e8ecf4; }
+  .hint { background:#12161f; border-left:3px solid #46e0c0; padding:12px 14px; border-radius:8px; margin:22px 0; color:#b9c2d4; font-size:14px; }
+  .status { font-size:14px; color:#9aa4b8; margin-bottom:18px; }
+  b.ok { color:#46e0c0; }
+</style></head>
+<body class="solid"><div class="wrap">
+<h1>Keller Live Voice — виджеты</h1>
+<p class="lead">Бесплатно, без подписок и ключей. Добавьте ссылку как «Браузер» в OBS или TikTok LIVE Studio.</p>
+<div class="status" id="status">Загрузка состояния…</div>
+<div id="cards"></div>
+<div class="hint">
+  <b>Как добавить в OBS:</b> Источники → «+» → Браузер → вставьте ссылку → ширина 500, высота 700 → OK.<br>
+  Фон прозрачный по умолчанию. Параметры в ссылке: <code>?font=24&amp;theme=light&amp;max=30&amp;bg=solid</code>
+</div>
+<div class="hint">Исходный код программы открыт (AGPL-3.0). Никаких платных функций в ней нет и не будет.</div>
+</div>
+<script src="/klv.js"></script>
+<script>
+var cards = document.getElementById('cards');
+fetch('/state').then(function (r) { return r.json(); }).then(function (d) {
+  document.getElementById('status').innerHTML = 'Эфир: <b class="ok">' + KLV.esc(d.status_text) +
+    '</b> · сообщений: ' + KLV.num(d.stats.messages) + ' · лайков: ' + KLV.num(d.stats.likes);
+  cards.innerHTML = Object.keys(d.widgets).map(function (k) {
+    var u = location.origin + '/' + k;
+    return '<div class="card"><h3>' + KLV.esc(d.widgets[k]) + '</h3>' +
+      '<small>/' + k + '</small><div class="url"><code>' + u + '</code>' +
+      '<button onclick="copy(this,\'' + u + '\')">Копировать</button>' +
+      '<a class="open" href="/' + k + '" target="_blank">Открыть</a></div></div>';
+  }).join('');
+}).catch(function () {
+  document.getElementById('status').textContent = 'Сервер оверлея не отвечает';
+});
+function copy(btn, text) {
+  navigator.clipboard.writeText(text).then(function () {
+    var old = btn.textContent; btn.textContent = 'Скопировано'; setTimeout(function () { btn.textContent = old; }, 1200);
+  });
+}
+</script>
+</body></html>

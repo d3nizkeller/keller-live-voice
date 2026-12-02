@@ -1,0 +1,78 @@
+/* Оформление виджетов. Прозрачный фон по умолчанию — как нужно OBS. */
+:root { --font: 20px; --accent: #46e0c0; --gift: #ffb347; --like: #ff5c8a; --sub: #8b7bff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: transparent; }
+body {
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  font-size: var(--font); color: #fff; overflow: hidden;
+  text-shadow: 0 2px 6px rgba(0,0,0,.85);
+}
+body.solid { background: #12141c; }
+body.theme-light { color: #12141c; text-shadow: 0 1px 3px rgba(255,255,255,.7); }
+body.theme-light.solid { background: #f5f6fa; }
+
+.row {
+  display: flex; gap: .5em; align-items: baseline;
+  padding: .35em .6em; margin-bottom: .3em; border-radius: .5em;
+  background: rgba(12,14,22,.55); animation: in .28s ease-out;
+  border-left: .18em solid var(--accent);
+}
+body.theme-light .row { background: rgba(255,255,255,.78); }
+.row.gift { border-left-color: var(--gift); }
+.row.like { border-left-color: var(--like); }
+.row.follow, .row.subscribe { border-left-color: var(--sub); }
+.row.join { border-left-color: #5b6478; opacity: .8; }
+.row .who { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.row.gift .who { color: var(--gift); }
+.row.like .who { color: var(--like); }
+.row.follow .who, .row.subscribe .who { color: var(--sub); }
+.row .txt { word-break: break-word; }
+.badge {
+  font-size: .6em; text-transform: uppercase; letter-spacing: .06em;
+  padding: .15em .45em; border-radius: .4em; background: rgba(255,255,255,.16);
+  align-self: center; white-space: nowrap;
+}
+.fade { animation: out .5s ease-in forwards; }
+@keyframes in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes out { to { opacity: 0; transform: translateX(-24px); } }
+
+/* --- топы --- */
+.top { padding: .5em; }
+.top h3 { margin: 0 0 .5em; font-size: .85em; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.top .item {
+  position: relative; display: flex; justify-content: space-between; gap: .6em;
+  padding: .35em .6em; margin-bottom: .3em; border-radius: .45em;
+  background: rgba(12,14,22,.55); overflow: hidden; transition: transform .45s ease;
+}
+body.theme-light .top .item { background: rgba(255,255,255,.78); }
+.top .item .bar { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgba(70,224,192,.35), transparent); }
+.top .item span { position: relative; }
+.top .item .val { font-variant-numeric: tabular-nums; font-weight: 700; }
+.top .item.first { box-shadow: 0 0 0 2px var(--accent) inset; }
+
+/* --- оповещения --- */
+.alert-wrap { display: flex; align-items: center; justify-content: center; height: 100vh; }
+.alert {
+  min-width: 16em; max-width: 90vw; padding: 1em 1.4em; border-radius: 1em; text-align: center;
+  background: linear-gradient(135deg, rgba(24,28,44,.94), rgba(40,26,60,.94));
+  border: 2px solid var(--accent); box-shadow: 0 18px 60px rgba(0,0,0,.6);
+  animation: pop .5s cubic-bezier(.2,1.4,.4,1);
+}
+.alert.gift { border-color: var(--gift); }
+.alert.follow, .alert.subscribe { border-color: var(--sub); }
+.alert .title { font-size: .7em; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+.alert .name { font-size: 1.6em; font-weight: 800; margin: .15em 0; }
+.alert .detail { font-size: 1em; opacity: .95; }
+@keyframes pop { from { opacity: 0; transform: scale(.7) translateY(30px); } to { opacity: 1; transform: none; } }
+
+/* --- таймер --- */
+.timer { display: flex; gap: .8em; align-items: center; padding: .5em .8em; flex-wrap: wrap; }
+.timer .clock { font-size: 1.8em; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.timer .live { display: flex; align-items: center; gap: .35em; font-size: .7em; text-transform: uppercase; letter-spacing: .14em; }
+.timer .dot { width: .6em; height: .6em; border-radius: 50%; background: #ff4d5e; animation: pulse 1.4s infinite; }
+.timer .dot.off { background: #6b7280; animation: none; }
+@keyframes pulse { 50% { opacity: .25; } }
+.timer .stat { background: rgba(12,14,22,.55); border-radius: .5em; padding: .3em .6em; font-size: .8em; }
+body.theme-light .timer .stat { background: rgba(255,255,255,.78); }
+.timer .stat b { font-variant-numeric: tabular-nums; }
+.empty { opacity: .5; font-size: .8em; padding: .6em; }

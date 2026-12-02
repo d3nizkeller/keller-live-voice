@@ -1,0 +1,63 @@
+name: Сборка Windows .exe
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Тесты
+        run: python -m unittest discover -s tests -t . -v
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-build.txt
+      - name: Сборка
+        run: pyinstaller klv.spec --noconfirm --clean
+      - name: Имя файла
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          if [[ "$VERSION" != v* ]]; then VERSION="dev-${GITHUB_RUN_NUMBER}"; fi
+          mv dist/KellerLiveVoice.exe "dist/KellerLiveVoice-${VERSION}-win-x64.exe"
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KellerLiveVoice-windows
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Релиз
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.exe \
+            --title "Keller Live Voice $GITHUB_REF_NAME" \
+            --notes "Бесплатная озвучка чата TikTok и Twitch. Все функции открыты, ключи и подписки не нужны.
+
+          Скачайте .exe и запустите — установка не требуется. Windows может предупредить о неизвестном издателе: «Подробнее» → «Выполнить в любом случае»."

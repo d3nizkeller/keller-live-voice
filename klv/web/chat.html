@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Чат · Keller Live Voice</title>
+<link rel="stylesheet" href="/klv.css"></head>
+<body>
+<div id="feed"></div>
+<script src="/klv.js"></script>
+<script>
+KLV.applyTheme();
+var feed = document.getElementById('feed');
+var MAX = parseInt(KLV.qs('max', '40'), 10);
+var HIDE = (KLV.qs('hide', 'like,join')).split(',').filter(Boolean);
+var TITLES = { gift: 'подарок', like: 'лайки', follow: 'подписка', join: 'в эфире', subscribe: 'саб', share: 'репост' };
+
+function text(e) {
+  if (e.kind === 'chat') return e.text;
+  if (e.kind === 'gift') return '«' + e.gift_name + '»' + (e.gift_count > 1 ? ' ×' + e.gift_count : '');
+  if (e.kind === 'like') return KLV.num(e.likes) + ' ♥';
+  if (e.kind === 'follow') return 'подписался';
+  if (e.kind === 'subscribe') return 'платная подписка';
+  if (e.kind === 'join') return 'зашёл в эфир';
+  if (e.kind === 'share') return 'поделился эфиром';
+  return e.text || '';
+}
+
+function add(e) {
+  if (HIDE.indexOf(e.kind) >= 0) return;
+  var row = document.createElement('div');
+  row.className = 'row ' + e.kind;
+  row.innerHTML = '<span class="badge">' + KLV.esc(e.platform) + '</span>' +
+    '<span class="who">' + KLV.esc(e.user) + '</span>' +
+    '<span class="txt">' + KLV.esc(text(e)) + '</span>';
+  feed.appendChild(row);
+  while (feed.children.length > MAX) feed.removeChild(feed.firstChild);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+KLV.connect({
+  onEvent: add,
+  onState: function (msg) { (msg.history || []).forEach(add); }
+});
+</script>
+</body></html>

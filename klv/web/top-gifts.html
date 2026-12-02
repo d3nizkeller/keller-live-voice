@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Топ подарков · Keller Live Voice</title>
+<link rel="stylesheet" href="/klv.css"></head>
+<body>
+<div class="top"><h3>Топ подарков</h3><div id="list"><div class="empty">Ждём подарки…</div></div></div>
+<script src="/klv.js"></script>
+<script>
+KLV.applyTheme();
+var LIST = document.getElementById('list');
+var LIMIT = parseInt(KLV.qs('limit', '10'), 10);
+
+function draw(rows) {
+  rows = (rows || []).slice(0, LIMIT);
+  if (!rows.length) return;
+  var max = rows[0].value || 1;
+  LIST.innerHTML = rows.map(function (r, i) {
+    var w = Math.max(4, Math.round(r.value / max * 100));
+    return '<div class="item' + (i === 0 ? ' first' : '') + '">' +
+      '<span class="bar" style="width:' + w + '%;background:linear-gradient(90deg,rgba(255,179,71,.4),transparent)"></span>' +
+      '<span>' + (i + 1) + '. ' + KLV.esc(r.user) + '</span>' +
+      '<span class="val">' + KLV.num(r.value) + ' 💎</span></div>';
+  }).join('');
+}
+
+KLV.connect({
+  onEvent: function (e, s, stats) { draw(stats.top_gifts); },
+  onState: function (msg) { draw((msg.stats || {}).top_gifts); },
+  onStatus: function (st, tx, stats) { draw((stats || {}).top_gifts); }
+});
+</script>
+</body></html>

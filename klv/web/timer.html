@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Таймер эфира · Keller Live Voice</title>
+<link rel="stylesheet" href="/klv.css"></head>
+<body>
+<div class="timer">
+  <div class="live"><span class="dot off" id="dot"></span><span id="state">офлайн</span></div>
+  <div class="clock" id="clock">00:00</div>
+  <div class="stat">💬 <b id="messages">0</b></div>
+  <div class="stat">♥ <b id="likes">0</b></div>
+  <div class="stat">🎁 <b id="gifts">0</b></div>
+  <div class="stat">💎 <b id="diamonds">0</b></div>
+  <div class="stat">👤 <b id="follows">0</b></div>
+</div>
+<script src="/klv.js"></script>
+<script>
+KLV.applyTheme();
+var stats = {}, live = false, base = 0, mark = Date.now();
+
+function paint() {
+  var extra = live ? (Date.now() - mark) / 1000 : 0;
+  document.getElementById('clock').textContent = KLV.fmtTime((stats.uptime || 0) + extra);
+  ['messages', 'likes', 'gifts', 'diamonds', 'follows'].forEach(function (k) {
+    document.getElementById(k).textContent = KLV.num(stats[k]);
+  });
+}
+
+function setStats(s) {
+  if (!s) return;
+  stats = s; base = s.uptime || 0; mark = Date.now(); paint();
+}
+
+function setLive(state) {
+  live = state === 'connected';
+  document.getElementById('dot').className = 'dot' + (live ? '' : ' off');
+  document.getElementById('state').textContent = live ? 'в эфире' : 'офлайн';
+}
+
+setInterval(paint, 1000);
+KLV.connect({
+  onEvent: function (e, s, st) { setStats(st); },
+  onState: function (msg) { setStats(msg.stats); },
+  onStatus: function (state, text, st) { setLive(state); setStats(st); }
+});
+fetch('/state').then(function (r) { return r.json(); }).then(function (d) {
+  setLive(d.status); setStats(d.stats);
+}).catch(function () {});
+</script>
+</body></html>

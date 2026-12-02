@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Оповещения · Keller Live Voice</title>
+<link rel="stylesheet" href="/klv.css"></head>
+<body>
+<div class="alert-wrap"><div id="slot"></div></div>
+<script src="/klv.js"></script>
+<script>
+KLV.applyTheme();
+var slot = document.getElementById('slot');
+var SHOW = parseInt(KLV.qs('show', '6'), 10) * 1000;
+var SOUND = KLV.qs('sound', '1') === '1';
+var KINDS = (KLV.qs('kinds', 'gift,follow,subscribe,share')).split(',');
+var queue = [], busy = false;
+
+var HEAD = { gift: 'Подарок', follow: 'Новый подписчик', subscribe: 'Платная подписка', share: 'Репост эфира' };
+
+function detail(e) {
+  if (e.kind === 'gift') return '«' + e.gift_name + '»' + (e.gift_count > 1 ? ' ×' + e.gift_count : '') +
+    (e.diamonds ? ' · ' + KLV.num(e.diamonds) + ' 💎' : '');
+  if (e.kind === 'subscribe') return e.text || 'спасибо за поддержку';
+  if (e.kind === 'share') return 'спасибо, что делишься';
+  return 'добро пожаловать';
+}
+
+function render(e) {
+  var box = document.createElement('div');
+  box.className = 'alert ' + e.kind;
+  box.innerHTML = '<div class="title">' + KLV.esc(HEAD[e.kind] || 'Событие') + '</div>' +
+    '<div class="name">' + KLV.esc(e.user) + '</div>' +
+    '<div class="detail">' + KLV.esc(detail(e)) + '</div>';
+  slot.innerHTML = '';
+  slot.appendChild(box);
+  if (SOUND) KLV.beep(e.kind === 'gift' ? 'gift' : 'follow');
+  setTimeout(function () {
+    box.classList.add('fade');
+    setTimeout(function () { slot.innerHTML = ''; busy = false; pump(); }, 500);
+  }, SHOW);
+}
+
+function pump() {
+  if (busy || !queue.length) return;
+  busy = true;
+  render(queue.shift());
+}
+
+KLV.connect({
+  onEvent: function (e) {
+    if (KINDS.indexOf(e.kind) < 0) return;
+    queue.push(e);
+    if (queue.length > 12) queue.shift();
+    pump();
+  }
+});
+</script>
+</body></html>
